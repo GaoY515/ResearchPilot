@@ -1,0 +1,19 @@
+# 密钥：绝对不能上传
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# 本地数据
+data/
+chroma_db/
+reports/*.pdf
+
+# 编辑器
+.vscode/
+.idea/
+.ipynb_checkpoints/

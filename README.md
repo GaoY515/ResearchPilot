@@ -39,12 +39,16 @@
 - [x] 阶段 4：[文献调研员、分项目知识库与切块评测](docs/learning/04-literature-rag.md)
 - [x] 阶段 5：[实验执行器、版本回退与训练配置](docs/learning/05-experiment-runner.md)
 - [x] 阶段 6：[受限代码修改、修错与五组对照](docs/learning/06-coding-agent.md)
-- [ ] 阶段 7：自主实验循环
-- [ ] 阶段 8：LangGraph 多 Agent 编排
+- [x] 阶段 7：[多源检索、引文追踪与项目阅读清单](docs/learning/07-discovery.md)
+- [ ] 阶段 8：问题发现与诊断实验
 - [ ] 阶段 9：实验记忆与防作弊
-- [ ] 阶段 10：真实研究任务实验
-- [ ] 阶段 11：Skill / MCP 封装与界面
-- [ ] 阶段 12：评测、Docker 与 CI
+- [ ] 阶段 10：创新评审
+- [ ] 阶段 11：自主实验循环
+- [ ] 阶段 12：LangGraph 多 Agent 编排
+- [ ] 阶段 13：科研记忆
+- [ ] 阶段 14：真实任务与评测隔离
+- [ ] 阶段 15：界面与服务器
+- [ ] 阶段 16：评测、Docker 与 CI
 
 ## 快速开始
 

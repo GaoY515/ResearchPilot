@@ -1,6 +1,7 @@
 """默认模式支持工具。/plain 切回阶段一流式聊天。"""
 import json
 
+from researchpilot.agent import ReActAgent
 from researchpilot.llm import LLMClient
 from researchpilot.tool_chat import SYSTEM, ask
 
@@ -14,9 +15,10 @@ def confirm(args):
 def main():
     client = LLMClient()
     messages = [{"role": "system", "content": SYSTEM}]
-    tools_enabled = True
-    help_text = "/tools 工具模式  /plain 普通流式  /history 历史  /usage 用量  /clear 清空对话  exit 退出"
-    print("ResearchPilot | 工具模式。读入的文件内容会发送给模型，请仅放置公开练习资料。")
+    mode = "/react"
+    agent = ReActAgent(client, approve=confirm)
+    help_text = "/react 多步模式  /tools 单轮工具  /plain 普通流式  /history 历史  /usage 用量  /clear 清空对话  exit 退出"
+    print("ResearchPilot | ReAct 多步模式。读入的文件内容会发送给模型，请仅放置公开练习资料。")
     print(help_text)
     while True:
         try:
@@ -34,13 +36,16 @@ def main():
             elif question == "/clear":
                 del messages[1:]
                 print("已清空本次对话。")
-            elif question in ("/tools", "/plain"):
-                tools_enabled = question == "/tools"
-                print("工具模式" if tools_enabled else "普通流式模式")
+            elif question in ("/react", "/tools", "/plain"):
+                mode = question
+                print("模式：", mode)
             else:
                 user = {"role": "user", "content": question}
                 pending = [*messages, user]
-                if tools_enabled:
+                if mode == "/react":
+                    answer = agent.run(question, history=messages[1:])
+                    print("助手：", answer)
+                elif mode == "/tools":
                     answer = ask(client, pending, confirm)
                     print("助手：", answer)
                 else:

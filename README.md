@@ -35,7 +35,7 @@
 - [x] 阶段 0：项目初始化
 - [x] 阶段 1：大模型对话与结构化输出
 - [x] 阶段 2：[工具调用及验证步骤](docs/learning/02-function-calling.md)（搜论文 / 读写练习文件 / 受限命令）
-- [ ] 阶段 3：手写 ReAct Agent 循环
+- [x] 阶段 3：[手写 ReAct Agent 循环与修错演示](docs/learning/03-react.md)
 - [ ] 阶段 4：文献调研员（RAG）
 - [ ] 阶段 5：实验室管理员（隔离运行与实验记录）
 - [ ] 阶段 6：实验员（代码修改与自动修错）
@@ -52,6 +52,6 @@
 pip install -r requirements.txt && pip install -e .
 cp .env.example .env          # 然后填入你的 API Key
 python scripts/check_llm.py   # 测试 API 是否连通
-python scripts/chat.py        # 默认工具模式，输入 /plain 切换流式聊天
+python scripts/chat.py        # 默认 ReAct 多步模式，输入 /tools 切换单轮工具模式，输入 /plain 切换流式聊天
 python -m pytest -q           # 运行测试
 ```

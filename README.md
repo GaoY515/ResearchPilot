@@ -24,4 +24,5 @@
 ```bash
 pip install -r requirements.txt
 cp .env.example .env   # 然后填入你的 API Key
+python scripts/check_llm.py   # 测试 API 是否连通
 ```

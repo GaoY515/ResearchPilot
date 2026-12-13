@@ -1,38 +1,63 @@
-"""阶段 1 最终版：基于 LLMClient 的多轮流式聊天。
-
-对比 chat_v1 / chat_v2：连接、流式、记账的细节都藏进了 LLMClient，
-这里只剩"对话逻辑"本身。
-
-运行：.venv\\Scripts\\python scripts\\chat.py
-命令：exit 退出 | /history 查看发送给模型的完整列表 | /usage 查看花费
-"""
+"""默认模式支持工具。/plain 切回阶段一流式聊天。"""
 import json
 
 from researchpilot.llm import LLMClient
+from researchpilot.tool_chat import SYSTEM, ask
 
-client = LLMClient()
-messages = [{"role": "system", "content": "你是一个科研助手，回答简洁。"}]
 
-while True:
-    user_input = input("\n你：").strip()
-    if user_input == "exit":
-        break
-    if user_input == "/history":
-        print(json.dumps(messages, ensure_ascii=False, indent=2))
-        continue
-    if user_input == "/usage":
-        print(client.usage.summary())
-        continue
-    if not user_input:
-        continue
+def confirm(args):
+    print("请求新建文件（不会覆盖）：", repr(args["path"]))
+    print("内容：", repr(args["content"]))
+    return input("输入 yes 确认，其他输入取消：").strip() == "yes"
 
-    messages.append({"role": "user", "content": user_input})
 
-    print("助手：", end="", flush=True)
-    pieces = []
-    for piece in client.chat_stream(messages):
-        print(piece, end="", flush=True)
-        pieces.append(piece)
-    messages.append({"role": "assistant", "content": "".join(pieces)})
+def main():
+    client = LLMClient()
+    messages = [{"role": "system", "content": SYSTEM}]
+    tools_enabled = True
+    help_text = "/tools 工具模式  /plain 普通流式  /history 历史  /usage 用量  /clear 清空对话  exit 退出"
+    print("ResearchPilot | 工具模式。读入的文件内容会发送给模型，请仅放置公开练习资料。")
+    print(help_text)
+    while True:
+        try:
+            question = input("\n你：").strip()
+            if not question:
+                continue
+            if question == "exit":
+                break
+            if question == "/help":
+                print(help_text)
+            elif question == "/history":
+                print(json.dumps(messages, ensure_ascii=False, indent=2))
+            elif question == "/usage":
+                print(client.usage.summary())
+            elif question == "/clear":
+                del messages[1:]
+                print("已清空本次对话。")
+            elif question in ("/tools", "/plain"):
+                tools_enabled = question == "/tools"
+                print("工具模式" if tools_enabled else "普通流式模式")
+            else:
+                user = {"role": "user", "content": question}
+                pending = [*messages, user]
+                if tools_enabled:
+                    answer = ask(client, pending, confirm)
+                    print("助手：", answer)
+                else:
+                    print("助手：", end="", flush=True)
+                    pieces = []
+                    for piece in client.chat_stream(pending):
+                        print(piece, end="", flush=True)
+                        pieces.append(piece)
+                    print()
+                    answer = "".join(pieces)
+                messages.extend([user, {"role": "assistant", "content": answer}])
+        except (EOFError, KeyboardInterrupt):
+            break
+        except Exception as exc:
+            print(f"请求失败：{type(exc).__name__}。请核对工具执行记录、网络和模型配置。")
+    print(client.usage.summary())
 
-print(f"\n{client.usage.summary()}")
+
+if __name__ == "__main__":
+    main()

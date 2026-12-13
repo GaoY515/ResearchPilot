@@ -76,6 +76,10 @@ class LLMClient:
 
     # ---------- 普通调用 ----------
     def chat(self, messages: list[dict], **kwargs) -> str:
+        return self.chat_message(messages, **kwargs).content or ""
+
+    def chat_message(self, messages: list[dict], **kwargs):
+        """保留完整 assistant 消息，包含文字和 tool_calls。"""
         resp = self._client.chat.completions.create(
             model=self.model,
             messages=messages,
@@ -83,7 +87,7 @@ class LLMClient:
             **kwargs,
         )
         self.usage.add(resp.usage)
-        return resp.choices[0].message.content or ""
+        return resp.choices[0].message
 
     # ---------- 流式调用 ----------
     def chat_stream(self, messages: list[dict], **kwargs) -> Iterator[str]:

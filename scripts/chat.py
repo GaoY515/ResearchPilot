@@ -2,6 +2,7 @@
 import json
 
 from researchpilot.agent import ReActAgent
+from researchpilot.literature.cli import HELP, command
 from researchpilot.llm import LLMClient
 from researchpilot.tool_chat import SYSTEM, ask
 
@@ -17,7 +18,7 @@ def main():
     messages = [{"role": "system", "content": SYSTEM}]
     mode = "/react"
     agent = ReActAgent(client, approve=confirm)
-    help_text = "/react 多步模式  /tools 单轮工具  /plain 普通流式  /history 历史  /usage 用量  /clear 清空对话  exit 退出"
+    help_text = "/react 多步模式  /tools 单轮工具  /plain 普通流式  /history 历史  /usage 用量  /clear 清空对话  exit 退出\n" + HELP
     print("ResearchPilot | ReAct 多步模式。读入的文件内容会发送给模型，请仅放置公开练习资料。")
     print(help_text)
     while True:
@@ -27,6 +28,8 @@ def main():
                 continue
             if question == "exit":
                 break
+            if command(question, messages, client):
+                continue
             if question == "/help":
                 print(help_text)
             elif question == "/history":
@@ -59,6 +62,8 @@ def main():
                 messages.extend([user, {"role": "assistant", "content": answer}])
         except (EOFError, KeyboardInterrupt):
             break
+        except ValueError as exc:
+            print("请检查参数：", str(exc)[:200])
         except Exception as exc:
             print(f"请求失败：{type(exc).__name__}。请核对工具执行记录、网络和模型配置。")
     print(client.usage.summary())

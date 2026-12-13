@@ -7,7 +7,8 @@ from ..tool_chat import SYSTEM
 from ..tools import descriptions, dispatch
 
 RULES = """
-相互依赖的操作必须分轮执行。收到结果后再决定下一步，满足需求即回答。
+相互依赖的操作必须分轮执行。
+普通论文搜索不入库。用户明确要求精读、入库或基于全文调研时，先搜索再选择最多两篇相关论文，使用返回的精确版本 ID 调用 index_paper，成功后用英文问题调用 search_library。已有知识库优先直接检索，按原文标注 arXiv ID、PDF 页和证据，区分原文事实与新假设。不要声称读过未检索的内容。收到结果后再决定下一步，满足需求即回答。
 找不到论文时先尝试原名或更短的关键词。遇到失败可换策略，不能反复做同一件事。
 用户拒绝写入就停止写入。只有看到工具返回 created 才能说保存成功。
 只汇报可核实的事实和未完成部分。不要输出内部思考。"""
@@ -77,7 +78,7 @@ class ReActAgent:
                 else:
                     seen.add(key)
                     result = dispatch(name, raw, self.approve)
-                    if 'error' not in result and name in ('write_file', 'change_operator'):
+                    if 'error' not in result and name in ('write_file', 'change_operator', 'index_paper'):
                         seen.clear()
                 body = observation(result, self.result_limit)
                 self.events.append({"step": step, "tool": name, "id": call.id,

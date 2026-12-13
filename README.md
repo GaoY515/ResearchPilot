@@ -36,7 +36,7 @@
 - [x] 阶段 1：大模型对话与结构化输出
 - [x] 阶段 2：[工具调用及验证步骤](docs/learning/02-function-calling.md)（搜论文 / 读写练习文件 / 受限命令）
 - [x] 阶段 3：[手写 ReAct Agent 循环与修错演示](docs/learning/03-react.md)
-- [ ] 阶段 4：文献调研员（RAG）
+- [x] 阶段 4：[文献调研员、分项目知识库与切块评测](docs/learning/04-literature-rag.md)
 - [ ] 阶段 5：实验室管理员（隔离运行与实验记录）
 - [ ] 阶段 6：实验员（代码修改与自动修错）
 - [ ] 阶段 7：自主实验循环

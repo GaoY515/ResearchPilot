@@ -1,4 +1,4 @@
-"""阶段 0 连通性测试：确认 API Key 能用。
+"""ResearchPilot 阶段 0 连通性测试：确认 API Key 能用。
 
 运行：.venv\\Scripts\\python scripts\\check_llm.py
 """

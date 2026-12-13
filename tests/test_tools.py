@@ -17,7 +17,7 @@ def workspace(tmp_path, monkeypatch):
 def test_registry():
     specs = {t["function"]["name"]: t["function"]["parameters"] for t in descriptions()}
     assert set(specs) == {"get_experiment_result", "read_file", "write_file", "run_command", "search_arxiv",
-                          "index_paper", "list_papers", "search_library"}
+                          "index_paper", "list_papers", "search_library", "run_lstm", "experiment_history"}
     assert specs["search_arxiv"]["required"] == ["query"]
     assert specs["run_command"]["additionalProperties"] is False
 

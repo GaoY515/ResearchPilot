@@ -7,6 +7,7 @@ from ..tool_chat import SYSTEM
 from ..tools import descriptions, dispatch
 
 RULES = """
+本机真实训练历史用 experiment_history，区别于 EXP001 模拟查询。仅在明确要求训练时用 run_lstm，每次任务最多一次，报告验证集指标，不把模拟数据当真实科研结果。
 相互依赖的操作必须分轮执行。
 普通论文搜索不入库。用户明确要求精读、入库或基于全文调研时，先搜索再选择最多两篇相关论文，使用返回的精确版本 ID 调用 index_paper，成功后用英文问题调用 search_library。已有知识库优先直接检索，按原文标注 arXiv ID、PDF 页和证据，区分原文事实与新假设。不要声称读过未检索的内容。收到结果后再决定下一步，满足需求即回答。
 找不到论文时先尝试原名或更短的关键词。遇到失败可换策略，不能反复做同一件事。
@@ -73,18 +74,20 @@ class ReActAgent:
                 except ValueError:
                     key = (name, raw)
                 self.trace(f"[tool_calls] {name} {ascii(raw)[:180]}")
-                if key in seen:
+                if name == "run_lstm" and any(e["tool"] == name for e in self.events):
+                    result = {"error": "每个任务最多一次训练请求"}
+                elif key in seen:
                     result = {"error": "本任务已执行相同请求，请使用已有结果或更换策略"}
                 else:
                     seen.add(key)
                     result = dispatch(name, raw, self.approve)
-                    if 'error' not in result and name in ('write_file', 'change_operator', 'index_paper'):
+                    if 'error' not in result and name in ('write_file', 'change_operator', 'index_paper', 'run_lstm'):
                         seen.clear()
                 body = observation(result, self.result_limit)
                 self.events.append({"step": step, "tool": name, "id": call.id,
                                     "ok": "error" not in result})
                 self.trace("[tool] " + body[:300])
-                if result.get("error") == "用户未确认写入":
-                    return self._stop("denied", "已取消写入，停止本次任务。")
+                if result.get("error") in ("用户未确认写入", "用户未确认训练"):
+                    return self._stop("denied", "已取消操作，停止本次任务。")
                 messages.append({"role": "tool", "tool_call_id": call.id, "content": body})
         return self._stop("step_limit", "已达到模型步数上限，任务尚未确认完成，请检查执行记录。")

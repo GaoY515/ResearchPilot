@@ -37,7 +37,7 @@
 - [x] 阶段 2：[工具调用及验证步骤](docs/learning/02-function-calling.md)（搜论文 / 读写练习文件 / 受限命令）
 - [x] 阶段 3：[手写 ReAct Agent 循环与修错演示](docs/learning/03-react.md)
 - [x] 阶段 4：[文献调研员、分项目知识库与切块评测](docs/learning/04-literature-rag.md)
-- [ ] 阶段 5：实验室管理员（隔离运行与实验记录）
+- [x] 阶段 5：[实验执行器、版本回退与训练配置](docs/learning/05-experiment-runner.md)
 - [ ] 阶段 6：实验员（代码修改与自动修错）
 - [ ] 阶段 7：自主实验循环
 - [ ] 阶段 8：LangGraph 多 Agent 编排

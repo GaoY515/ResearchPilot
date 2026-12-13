@@ -39,6 +39,8 @@ def dispatch(name, arguments, approve=None):
         args = schema.model_validate_json(arguments).model_dump()
         if name == "write_file" and (not approve or not approve(args)):
             return {"error": "用户未确认写入"}
+        if name == "run_lstm" and (not approve or not approve({"training": args})):
+            return {"error": "用户未确认训练"}
         return {"result": fn(**args)}
     except ValidationError as exc:
         return {"error": "参数错误", "details": exc.errors(include_input=False, include_url=False)}

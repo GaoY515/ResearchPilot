@@ -8,6 +8,9 @@ from researchpilot.tool_chat import SYSTEM, ask
 
 
 def confirm(args):
+    if "training" in args:
+        print("真实训练模拟数据 LSTM，最多 600 秒，参数留空时继承最佳版本：", args["training"])
+        return input("输入 yes 启动本次训练，其他输入取消：").strip() == "yes"
     print("请求新建文件（不会覆盖）：", repr(args["path"]))
     print("内容：", repr(args["content"]))
     return input("输入 yes 确认，其他输入取消：").strip() == "yes"
@@ -19,7 +22,7 @@ def main():
     mode = "/react"
     agent = ReActAgent(client, approve=confirm)
     help_text = "/react 多步模式  /tools 单轮工具  /plain 普通流式  /history 历史  /usage 用量  /clear 清空对话  exit 退出\n" + HELP
-    print("ResearchPilot | ReAct 多步模式。读入的文件内容会发送给模型，请仅放置公开练习资料。")
+    print("ResearchPilot | ReAct 多步模式。工具返回的文件和实验记录会发送给模型，请仅放置公开练习资料。")
     print(help_text)
     while True:
         try:

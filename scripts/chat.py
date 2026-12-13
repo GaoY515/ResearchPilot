@@ -2,6 +2,7 @@
 import json
 
 from researchpilot.agent import ReActAgent
+from researchpilot.agent.coder import run_coder
 from researchpilot.literature.cli import HELP, command
 from researchpilot.llm import LLMClient
 from researchpilot.tool_chat import SYSTEM, ask
@@ -16,12 +17,17 @@ def confirm(args):
     return input("输入 yes 确认，其他输入取消：").strip() == "yes"
 
 
+def confirm_diff(diff):
+    print(diff)
+    return input("输入 yes 运行这份候选，指标改善会更新本地 best，其他输入取消：").strip() == "yes"
+
+
 def main():
     client = LLMClient()
     messages = [{"role": "system", "content": SYSTEM}]
     mode = "/react"
     agent = ReActAgent(client, approve=confirm)
-    help_text = "/react 多步模式  /tools 单轮工具  /plain 普通流式  /history 历史  /usage 用量  /clear 清空对话  exit 退出\n" + HELP
+    help_text = "/code 修改要求（发送最佳 model.py 至模型）\n/react 多步模式  /tools 单轮工具  /plain 普通流式  /history 历史  /usage 用量  /clear 清空对话  exit 退出\n" + HELP
     print("ResearchPilot | ReAct 多步模式。工具返回的文件和实验记录会发送给模型，请仅放置公开练习资料。")
     print(help_text)
     while True:
@@ -31,6 +37,11 @@ def main():
                 continue
             if question == "exit":
                 break
+            if question == "/code" or question.startswith("/code "):
+                task = question[5:].strip()
+                result = run_coder(client, task, confirm_diff)
+                print(json.dumps(result, ensure_ascii=False, indent=2))
+                continue
             if command(question, messages, client):
                 continue
             if question == "/help":

@@ -38,7 +38,7 @@
 - [x] 阶段 3：[手写 ReAct Agent 循环与修错演示](docs/learning/03-react.md)
 - [x] 阶段 4：[文献调研员、分项目知识库与切块评测](docs/learning/04-literature-rag.md)
 - [x] 阶段 5：[实验执行器、版本回退与训练配置](docs/learning/05-experiment-runner.md)
-- [ ] 阶段 6：实验员（代码修改与自动修错）
+- [x] 阶段 6：[受限代码修改、修错与五组对照](docs/learning/06-coding-agent.md)
 - [ ] 阶段 7：自主实验循环
 - [ ] 阶段 8：LangGraph 多 Agent 编排
 - [ ] 阶段 9：实验记忆与防作弊

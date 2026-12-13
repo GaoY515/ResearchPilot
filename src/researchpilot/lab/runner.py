@@ -122,18 +122,18 @@ def train(folder, device, timeout):
     return Result.model_validate_json((folder / "result.json").read_bytes())
 
 
-def run_experiment(lr=None, hidden=None, device="auto", timeout=600, use_template=False):
+def run_experiment(lr=None, hidden=None, device="auto", timeout=600, use_template=False, *, patch=None, expected_base=None, compare_only=False):
     if device not in ("cpu", "cuda", "auto") or not 0 < timeout <= 600:
         raise ValueError("请检查设备或超时（最多 600 秒）")
     LAB.mkdir(parents=True, exist_ok=True)
     try:
         with FileLock(str(LAB / "runner.lock"), timeout=0):
-            return _run(lr, hidden, device, timeout, use_template)
+            return _run(lr, hidden, device, timeout, use_template, patch, expected_base, compare_only)
     except Timeout:
         raise ValueError("已有训练在运行，请稍后重试") from None
 
 
-def _run(lr, hidden, device, timeout, use_template):
+def _run(lr, hidden, device, timeout, use_template, patch, expected_base, compare_only):
     with db() as conn:
         conn.execute("UPDATE runs SET status='interrupted' WHERE status='running'")
         best = conn.execute("SELECT * FROM runs WHERE status='kept' ORDER BY rowid DESC LIMIT 1").fetchone()
@@ -147,6 +147,13 @@ def _run(lr, hidden, device, timeout, use_template):
             files[name] = git("show", f"{parent}:{name}") + "\n"
         else:
             files[name] = (SOURCE / name).read_text(encoding="utf-8-sig").strip() + "\n"
+    if patch is not None:
+        from .patches import apply
+        if not parent or expected_base != parent:
+            raise ValueError("基线已变化，请重新生成补丁")
+        if use_template or lr is not None or hidden is not None:
+            raise ValueError("结构对照实验不允许修改其他参数")
+        files["model.py"] = apply(files["model.py"], patch)
     cfg = json.loads(files["config.json"])
     cfg.update({k: v for k, v in {"lr": lr, "hidden": hidden}.items() if v is not None})
     config = Config.model_validate(cfg).model_dump_json()
@@ -172,7 +179,9 @@ def _run(lr, hidden, device, timeout, use_template):
         if any((folder / name).read_bytes() != text.encode() for name, text in files.items()):
             raise ValueError("训练期间实验文件发生变化")
         scores = result.model_dump()
-        if not best or result.val_mae < best["val_mae"]:
+        if compare_only:
+            status = "compared"
+        elif not best or result.val_mae < best["val_mae"]:
             keep(revision)
             status = "kept"
         else:

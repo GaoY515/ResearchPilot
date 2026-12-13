@@ -33,7 +33,7 @@
 ## 进度
 
 - [x] 阶段 0：项目初始化
-- [ ] 阶段 1：大模型对话与结构化输出
+- [x] 阶段 1：大模型对话与结构化输出
 - [ ] 阶段 2：工具调用（搜论文 / 读文件 / 执行命令）
 - [ ] 阶段 3：手写 ReAct Agent 循环
 - [ ] 阶段 4：文献调研员（RAG）
@@ -49,7 +49,9 @@
 ## 快速开始
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements.txt && pip install -e .
 cp .env.example .env          # 然后填入你的 API Key
 python scripts/check_llm.py   # 测试 API 是否连通
+python scripts/chat.py        # 多轮流式聊天
+python -m pytest -q           # 运行测试
 ```
